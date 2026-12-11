@@ -10,7 +10,7 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
   you can't type into it by accident. Click it to answer.
   It's compact: a question line with the minutes (the check-in interval, which you can change),
   then two fields side by side.
-  - **Task:** starts empty (placeholder `FC-YYYY`) and has focus when the popup opens.
+  - **Task:** starts empty (placeholder `TASK-1234`) and has focus when the popup opens.
     If you leave it empty, the entry goes under "Untagged".
   - **Activity:** what you did.
   - **Tab** moves to the next field, **↩** saves, and **Esc** or closing the popup skips

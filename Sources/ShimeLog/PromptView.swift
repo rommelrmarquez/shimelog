@@ -41,7 +41,7 @@ struct PromptView: View {
             }
 
             HStack(spacing: 6) {
-                TextField("FC-YYYY", text: $task)
+                TextField("TASK-1234", text: $task)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 140)
                     .focused($focus, equals: .task)
