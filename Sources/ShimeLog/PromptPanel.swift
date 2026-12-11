@@ -38,7 +38,7 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
             self?.finish(result)
         }
         panel.contentViewController = NSHostingController(rootView: view)
-        panel.title = "Nippo"
+        panel.title = "ShimeLog"
         panel.level = .floating
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false

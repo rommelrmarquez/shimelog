@@ -1,9 +1,9 @@
 import AppKit
-import NippoCore
+import ShimeLogCore
 import Observation
 import os
 
-private let log = Logger(subsystem: "app.nippo.Nippo", category: "scheduler")
+private let log = Logger(subsystem: "app.shimelog.ShimeLog", category: "scheduler")
 
 enum PromptResult {
     case save(task: String, note: String, minutes: Int)
@@ -119,7 +119,7 @@ final class ReminderScheduler {
     // MARK: - Prompt
 
     /// - Parameters:
-    ///   - activate: bring Nippo to the front and take keyboard focus (used for "Log Now").
+    ///   - activate: bring ShimeLog to the front and take keyboard focus (used for "Log Now").
     ///     Timed prompts float above other windows without stealing focus from what you are typing.
     ///   - periodEnd: when the work being asked about ended (defaults to now).
     func showPrompt(activate: Bool, periodEnd: Date? = nil) {
@@ -191,7 +191,7 @@ final class ReminderScheduler {
 
     private func showError(_ message: String) {
         let alert = NSAlert()
-        alert.messageText = "Nippo"
+        alert.messageText = "ShimeLog"
         alert.informativeText = message
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()

@@ -1,4 +1,4 @@
-# Nippo
+# ShimeLog
 
 A small macOS menu bar app that checks in every few minutes (15 by default) and asks
 **"What did you do in the past N minutes?"**. Each answer is saved with a task or ticket tag.
@@ -36,7 +36,7 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
 
 ## Data
 
-There is one JSON-lines file per day in `~/Library/Application Support/Nippo/YYYY-MM-DD.jsonl`:
+There is one JSON-lines file per day in `~/Library/Application Support/ShimeLog/YYYY-MM-DD.jsonl`:
 
 ```json
 {"end":"2026-12-11T09:15:00Z","id":"…","minutes":15,"note":"fixed login redirect","start":"2026-12-11T09:00:00Z","task":"FCX-123"}
@@ -47,19 +47,19 @@ There is one JSON-lines file per day in `~/Library/Application Support/Nippo/YYY
 Requires macOS 14+ and Swift 6 (the Command Line Tools are enough).
 
 ```bash
-./scripts/build-app.sh          # → build/Nippo.app
-open build/Nippo.app
-cp -R build/Nippo.app /Applications/   # optional; needed for "Launch at login"
+./scripts/build-app.sh          # → build/ShimeLog.app
+open build/ShimeLog.app
+cp -R build/ShimeLog.app /Applications/   # optional; needed for "Launch at login"
 ./scripts/test.sh               # unit tests (store + summary)
-swift run Nippo                 # quick dev run without bundling
+swift run ShimeLog                 # quick dev run without bundling
 ```
 
 ## Layout
 
-- `Sources/NippoCore`: the `Entry` model, `EntryStore` (JSON-lines files) and `Summary`
+- `Sources/ShimeLogCore`: the `Entry` model, `EntryStore` (JSON-lines files) and `Summary`
   (grouping, totals, plain-text export). It has no UI and is unit tested.
-- `Sources/Nippo`: the app.
-  - `NippoApp.swift`: the menu and windows.
+- `Sources/ShimeLog`: the app.
+  - `ShimeLogApp.swift`: the menu and windows.
   - `ReminderScheduler.swift`: the timer and sleep/lock handling.
   - `PromptPanel.swift` and `PromptView.swift`: the check-in popup.
   - `SummaryView.swift` and `SettingsView.swift`.

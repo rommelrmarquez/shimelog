@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import NippoCore
+@testable import ShimeLogCore
 
 private func utcCalendar() -> Calendar {
     var c = Calendar(identifier: .gregorian)
@@ -14,7 +14,7 @@ private func date(_ s: String) -> Date {
 
 private func tempStore() -> EntryStore {
     let dir = FileManager.default.temporaryDirectory
-        .appendingPathComponent("nippo-tests-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("shimelog-tests-\(UUID().uuidString)", isDirectory: true)
     return EntryStore(directory: dir, calendar: utcCalendar())
 }
 

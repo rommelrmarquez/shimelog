@@ -1,5 +1,5 @@
 import AppKit
-import NippoCore
+import ShimeLogCore
 import SwiftUI
 
 struct SummaryView: View {

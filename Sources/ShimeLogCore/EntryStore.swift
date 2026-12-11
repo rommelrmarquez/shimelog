@@ -7,7 +7,7 @@ public struct EntryStore: Sendable {
 
     public static var defaultDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Nippo", isDirectory: true)
+        return base.appendingPathComponent("ShimeLog", isDirectory: true)
     }
 
     public init(directory: URL = EntryStore.defaultDirectory, calendar: Calendar = .current) {

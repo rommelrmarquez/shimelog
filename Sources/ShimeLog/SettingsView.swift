@@ -70,7 +70,7 @@ struct SettingsView: View {
             }
             loginError = nil
         } catch {
-            loginError = "Couldn't change this: \(error.localizedDescription). It only works from Nippo.app, not `swift run`."
+            loginError = "Couldn't change this: \(error.localizedDescription). It only works from ShimeLog.app, not `swift run`."
             launchAtLogin = isEnabled
         }
     }

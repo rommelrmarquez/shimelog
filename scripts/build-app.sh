@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Builds build/Nippo.app (menu bar only, no Dock icon), ad-hoc signed.
+# Builds build/ShimeLog.app (menu bar only, no Dock icon), ad-hoc signed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 swift build -c release
-BIN="$(swift build -c release --show-bin-path)/Nippo"
+BIN="$(swift build -c release --show-bin-path)/ShimeLog"
 
-APP=build/Nippo.app
+APP=build/ShimeLog.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/Nippo"
+cp "$BIN" "$APP/Contents/MacOS/ShimeLog"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 

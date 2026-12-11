@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct NippoApp: App {
+struct ShimeLogApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // No Dock icon, even when run as a bare executable via `swift run`.
         NSApp.setActivationPolicy(.accessory)
+        LegacyMigration.run()
         ReminderScheduler.shared.start()
     }
 }
@@ -39,7 +40,7 @@ struct MenuContent: View {
         Button("Settings…") { WindowManager.shared.showSettings(scheduler: scheduler) }
             .keyboardShortcut(",")
         Divider()
-        Button("Quit Nippo") { NSApp.terminate(nil) }
+        Button("Quit ShimeLog") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 
@@ -61,13 +62,13 @@ final class WindowManager {
     private var windows: [String: NSWindow] = [:]
 
     func showSummary(scheduler: ReminderScheduler) {
-        show(id: "summary", title: "Nippo Summary", resizable: true) {
+        show(id: "summary", title: "ShimeLog Summary", resizable: true) {
             SummaryView(scheduler: scheduler)
         }
     }
 
     func showSettings(scheduler: ReminderScheduler) {
-        show(id: "settings", title: "Nippo Settings", resizable: false) {
+        show(id: "settings", title: "ShimeLog Settings", resizable: false) {
             SettingsView(scheduler: scheduler)
         }
     }

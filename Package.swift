@@ -2,20 +2,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "Nippo",
+    name: "ShimeLog",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Nippo", targets: ["Nippo"]),
+        .executable(name: "ShimeLog", targets: ["ShimeLog"]),
     ],
     targets: [
-        .target(name: "NippoCore"),
+        .target(name: "ShimeLogCore"),
         .executableTarget(
-            name: "Nippo",
-            dependencies: ["NippoCore"]
+            name: "ShimeLog",
+            dependencies: ["ShimeLogCore"]
         ),
         .testTarget(
-            name: "NippoCoreTests",
-            dependencies: ["NippoCore"]
+            name: "ShimeLogCoreTests",
+            dependencies: ["ShimeLogCore"]
         ),
     ]
 )
