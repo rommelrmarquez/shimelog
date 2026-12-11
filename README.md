@@ -1,0 +1,63 @@
+# Nippo
+
+A small macOS menu bar app that checks in every few minutes (15 by default) and asks
+**"What did you do in the past N minutes?"**. Each answer is saved with a task or ticket tag.
+The summary adds up each day's hours per task, ready to paste into a timesheet.
+
+## Use it
+
+- **Check-in popup:** it floats above your windows *without* taking your keyboard focus, so
+  you can't type into it by accident. Click it to answer.
+  - **Task:** filled in with the task you logged last. Pick another from the ⟲ menu of recent
+    tasks, or type a new one. If you leave it empty, the entry goes under "Untagged".
+  - **Note:** what you did.
+  - **Minutes:** the time since your last entry, up to the interval. You can change it.
+  - **⌘↩ Save**, **Snooze 5 min**, or **Esc Skip** (logs nothing).
+- **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
+  Settings (⌘,), Quit.
+- **Summary:** pick a day to see the hours per task with each note. You can delete wrong
+  entries. **Copy** puts plain text like this on the clipboard:
+
+  ```
+  2026-12-11 — 2.75h
+  FCX-123   2.50h
+    - fixed login redirect
+    - code review
+  Untagged  0.25h
+    - standup
+  ```
+- **Time away:** sleep, screen lock or the display turning off stop the timer.
+  - Back within 5 minutes: the countdown carries on.
+  - Back after longer: you're asked about the work you did *before* you left. The time away
+    is not counted.
+- **Settings:** check-in interval (1–240 min), launch at login, open the data folder.
+
+## Data
+
+There is one JSON-lines file per day in `~/Library/Application Support/Nippo/YYYY-MM-DD.jsonl`:
+
+```json
+{"end":"2026-12-11T09:15:00Z","id":"…","minutes":15,"note":"fixed login redirect","start":"2026-12-11T09:00:00Z","task":"FCX-123"}
+```
+
+## Build
+
+Requires macOS 14+ and Swift 6 (the Command Line Tools are enough).
+
+```bash
+./scripts/build-app.sh          # → build/Nippo.app
+open build/Nippo.app
+cp -R build/Nippo.app /Applications/   # optional; needed for "Launch at login"
+./scripts/test.sh               # unit tests (store + summary)
+swift run Nippo                 # quick dev run without bundling
+```
+
+## Layout
+
+- `Sources/NippoCore`: the `Entry` model, `EntryStore` (JSON-lines files) and `Summary`
+  (grouping, totals, plain-text export). It has no UI and is unit tested.
+- `Sources/Nippo`: the app.
+  - `NippoApp.swift`: the menu and windows.
+  - `ReminderScheduler.swift`: the timer and sleep/lock handling.
+  - `PromptPanel.swift` and `PromptView.swift`: the check-in popup.
+  - `SummaryView.swift` and `SettingsView.swift`.
