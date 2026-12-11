@@ -7,7 +7,6 @@ private let log = Logger(subsystem: "app.nippo.Nippo", category: "scheduler")
 
 enum PromptResult {
     case save(task: String, note: String, minutes: Int)
-    case snooze
     case skip
 }
 
@@ -23,7 +22,6 @@ final class ReminderScheduler {
     static let intervalKey = "intervalMinutes"
     static let defaultInterval = 15
     static let intervalRange = 1...240
-    static let snoozeMinutes = 5
     /// Being away (sleep, lock, display off) for less than this just pauses the countdown.
     static let shortAwayMinutes = 5
 
@@ -38,7 +36,6 @@ final class ReminderScheduler {
 
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var periodStart = Date()
-    @ObservationIgnored private var snoozedMinutes = 0
     @ObservationIgnored private var awaySince: Date?
     @ObservationIgnored private var remainingWhenAway: TimeInterval?
     private var awayReasons: Set<String> = []
@@ -93,7 +90,6 @@ final class ReminderScheduler {
 
     private func startNewPeriod() {
         periodStart = Date()
-        snoozedMinutes = 0
         if !isPaused, !isAway, !isPrompting {
             schedule(after: TimeInterval(intervalMinutes * 60))
         } else {
@@ -104,7 +100,7 @@ final class ReminderScheduler {
     /// Called by Settings when the interval changes: keep the current period, move its deadline.
     func intervalDidChange() {
         log.info("interval changed to \(self.intervalMinutes)")
-        guard timer != nil, snoozedMinutes == 0 else { return }
+        guard timer != nil else { return }
         let due = periodStart.addingTimeInterval(TimeInterval(intervalMinutes * 60))
         schedule(after: max(due.timeIntervalSinceNow, 5))
     }
@@ -135,9 +131,9 @@ final class ReminderScheduler {
         isPrompting = true
         log.info("prompt shown (activate: \(activate))")
 
-        // Default to the configured interval (plus any snoozes), so a check-in covers the whole
+        // Default to the configured interval, so a check-in covers the whole
         // stretch it asks about. After a long time away, use only the time worked before leaving.
-        let fullPeriod = intervalMinutes + snoozedMinutes
+        let fullPeriod = intervalMinutes
         let suggested: Int
         if let periodEnd {
             let worked = Int((periodEnd.timeIntervalSince(periodStart) / 60).rounded())
@@ -148,7 +144,6 @@ final class ReminderScheduler {
         let recent = store.recentTasks()
 
         let controller = PromptPanelController(
-            question: "What did you do in the past \(suggested) minute\(suggested == 1 ? "" : "s")?",
             task: recent.first ?? "",
             minutes: suggested,
             recentTasks: recent
@@ -182,11 +177,6 @@ final class ReminderScheduler {
             startNewPeriod()
         case .skip:
             startNewPeriod()
-        case .snooze:
-            snoozedMinutes += Self.snoozeMinutes
-            if !isPaused, !isAway {
-                schedule(after: TimeInterval(Self.snoozeMinutes * 60))
-            }
         }
     }
 

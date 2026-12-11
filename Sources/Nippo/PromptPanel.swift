@@ -5,6 +5,8 @@ import SwiftUI
 private final class PromptNSPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+    /// Esc closes the panel, which counts as Skip.
+    override func cancelOperation(_ sender: Any?) { close() }
 }
 
 /// Hosts `PromptView` in a floating panel and reports exactly one result.
@@ -14,7 +16,6 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
     private var onFinish: ((PromptResult) -> Void)?
 
     init(
-        question: String,
         task: String,
         minutes: Int,
         recentTasks: [String],
@@ -22,7 +23,7 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
     ) {
         self.onFinish = onFinish
         panel = PromptNSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 440, height: 280),
+            contentRect: NSRect(x: 0, y: 0, width: 520, height: 90),
             styleMask: [.titled, .closable, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -30,7 +31,6 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
         super.init()
 
         let view = PromptView(
-            question: question,
             task: task,
             minutes: minutes,
             recentTasks: recentTasks

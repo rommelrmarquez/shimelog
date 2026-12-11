@@ -8,11 +8,13 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
 
 - **Check-in popup:** it floats above your windows *without* taking your keyboard focus, so
   you can't type into it by accident. Click it to answer.
-  - **Task:** filled in with the task you logged last. Pick another from the ⟲ menu of recent
+  It's compact: a question line with the minutes (the check-in interval, which you can change),
+  then two fields side by side.
+  - **Task:** filled in with the task you logged last. Pick another from the ⌄ menu of recent
     tasks, or type a new one. If you leave it empty, the entry goes under "Untagged".
-  - **Note:** what you did.
-  - **Minutes:** the check-in interval (plus any snoozed time). You can change it.
-  - **⌘↩ Save**, **Snooze 5 min**, or **Esc Skip** (logs nothing).
+  - **Activity:** what you did.
+  - **Tab** moves to the next field, **↩** saves, and **Esc** or closing the popup skips
+    (logs nothing).
 - **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
   Settings (⌘,), Quit.
 - **Summary:** pick a day to see the hours per task with each note. You can delete wrong
