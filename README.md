@@ -11,7 +11,7 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
   - **Task:** filled in with the task you logged last. Pick another from the ⟲ menu of recent
     tasks, or type a new one. If you leave it empty, the entry goes under "Untagged".
   - **Note:** what you did.
-  - **Minutes:** the time since your last entry, up to the interval. You can change it.
+  - **Minutes:** the check-in interval (plus any snoozed time). You can change it.
   - **⌘↩ Save**, **Snooze 5 min**, or **Esc Skip** (logs nothing).
 - **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
   Settings (⌘,), Quit.

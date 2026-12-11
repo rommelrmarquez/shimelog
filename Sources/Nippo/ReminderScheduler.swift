@@ -135,10 +135,16 @@ final class ReminderScheduler {
         isPrompting = true
         log.info("prompt shown (activate: \(activate))")
 
-        let end = periodEnd ?? Date()
-        let elapsed = Int((end.timeIntervalSince(periodStart) / 60).rounded())
-        let cap = intervalMinutes + snoozedMinutes
-        let suggested = min(max(elapsed, 1), cap)
+        // Default to the configured interval (plus any snoozes), so a check-in covers the whole
+        // stretch it asks about. After a long time away, use only the time worked before leaving.
+        let fullPeriod = intervalMinutes + snoozedMinutes
+        let suggested: Int
+        if let periodEnd {
+            let worked = Int((periodEnd.timeIntervalSince(periodStart) / 60).rounded())
+            suggested = min(max(worked, 1), fullPeriod)
+        } else {
+            suggested = fullPeriod
+        }
         let recent = store.recentTasks()
 
         let controller = PromptPanelController(
