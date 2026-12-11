@@ -18,7 +18,6 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
     init(
         task: String,
         minutes: Int,
-        recentTasks: [String],
         onFinish: @escaping (PromptResult) -> Void
     ) {
         self.onFinish = onFinish
@@ -32,8 +31,7 @@ final class PromptPanelController: NSObject, NSWindowDelegate {
 
         let view = PromptView(
             task: task,
-            minutes: minutes,
-            recentTasks: recentTasks
+            minutes: minutes
         ) { [weak self] result in
             self?.finish(result)
         }

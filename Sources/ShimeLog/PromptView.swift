@@ -3,7 +3,6 @@ import SwiftUI
 /// Compact check-in: a question line, then task + activity side by side.
 /// Tab moves between the fields, Return saves, Esc (or closing the window) skips.
 struct PromptView: View {
-    let recentTasks: [String]
     let onFinish: (PromptResult) -> Void
 
     @State private var task: String
@@ -13,8 +12,7 @@ struct PromptView: View {
 
     private enum Field { case task, activity, minutes }
 
-    init(task: String, minutes: Int, recentTasks: [String], onFinish: @escaping (PromptResult) -> Void) {
-        self.recentTasks = recentTasks
+    init(task: String, minutes: Int, onFinish: @escaping (PromptResult) -> Void) {
         self.onFinish = onFinish
         _task = State(initialValue: task)
         _minutes = State(initialValue: minutes)
@@ -43,27 +41,11 @@ struct PromptView: View {
             }
 
             HStack(spacing: 6) {
-                TextField("Task, e.g. FCX-123", text: $task)
+                TextField("FC-YYYY", text: $task)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 140)
                     .focused($focus, equals: .task)
                     .onSubmit(save)
-                    .overlay(alignment: .trailing) {
-                        if !recentTasks.isEmpty {
-                            Menu {
-                                ForEach(recentTasks, id: \.self) { recent in
-                                    Button(recent) { task = recent }
-                                }
-                            } label: {
-                                Image(systemName: "chevron.down")
-                            }
-                            .menuStyle(.borderlessButton)
-                            .menuIndicator(.hidden)
-                            .fixedSize()
-                            .padding(.trailing, 4)
-                            .help("Recent tasks")
-                        }
-                    }
                 TextField("What did you work on?", text: $activity)
                     .textFieldStyle(.roundedBorder)
                     .focused($focus, equals: .activity)

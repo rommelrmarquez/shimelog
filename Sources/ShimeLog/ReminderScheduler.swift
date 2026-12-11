@@ -141,12 +141,11 @@ final class ReminderScheduler {
         } else {
             suggested = fullPeriod
         }
-        let recent = store.recentTasks()
+        let lastTask = store.recentTasks(limit: 1).first ?? ""
 
         let controller = PromptPanelController(
-            task: recent.first ?? "",
-            minutes: suggested,
-            recentTasks: recent
+            task: lastTask,
+            minutes: suggested
         ) { [weak self] result in
             self?.finishPrompt(result)
         }

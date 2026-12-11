@@ -10,8 +10,8 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
   you can't type into it by accident. Click it to answer.
   It's compact: a question line with the minutes (the check-in interval, which you can change),
   then two fields side by side.
-  - **Task:** filled in with the task you logged last. Pick another from the ⌄ menu of recent
-    tasks, or type a new one. If you leave it empty, the entry goes under "Untagged".
+  - **Task:** filled in with the task you logged last (placeholder `FC-YYYY`). Type over it
+    to change it. If you leave it empty, the entry goes under "Untagged".
   - **Activity:** what you did.
   - **Tab** moves to the next field, **↩** saves, and **Esc** or closing the popup skips
     (logs nothing).
