@@ -17,8 +17,8 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
     (logs nothing).
 - **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
   Settings (⌘,), Quit.
-- **Summary:** pick a day to see the hours per task with each note. You can delete wrong
-  entries. **Copy** puts plain text like this on the clipboard:
+- **Summary:** pick a day to see the hours per task with each note. Click an activity to edit
+  it (↩ or clicking away saves, Esc undoes), or delete a wrong entry. **Copy** puts plain text like this on the clipboard:
 
   ```
   2026-12-11 — 2.75h

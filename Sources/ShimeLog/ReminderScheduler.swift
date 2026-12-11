@@ -178,6 +178,15 @@ final class ReminderScheduler {
         }
     }
 
+    func update(_ entry: Entry) {
+        do {
+            try store.update(entry)
+            revision += 1
+        } catch {
+            showError("Could not update the entry: \(error.localizedDescription)")
+        }
+    }
+
     func delete(_ entry: Entry) {
         do {
             try store.delete(id: entry.id, on: entry.end)

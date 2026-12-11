@@ -48,7 +48,9 @@ struct SummaryView: View {
                     ForEach(summary.tasks) { task in
                         Section {
                             ForEach(task.entries) { entry in
-                                EntryRow(entry: entry) { scheduler.delete(entry) }
+                                EntryRow(entry: entry,
+                                         onEdit: { scheduler.update($0) },
+                                         onDelete: { scheduler.delete(entry) })
                             }
                         } header: {
                             HStack {
@@ -94,7 +96,18 @@ struct SummaryView: View {
 
 private struct EntryRow: View {
     let entry: Entry
+    let onEdit: (Entry) -> Void
     let onDelete: () -> Void
+
+    @State private var draft: String
+    @FocusState private var editing: Bool
+
+    init(entry: Entry, onEdit: @escaping (Entry) -> Void, onDelete: @escaping () -> Void) {
+        self.entry = entry
+        self.onEdit = onEdit
+        self.onDelete = onDelete
+        _draft = State(initialValue: entry.note)
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -105,8 +118,19 @@ private struct EntryRow: View {
             Text(Summary.hoursMinutes(entry.minutes))
                 .monospacedDigit()
                 .frame(width: 50, alignment: .trailing)
-            Text(entry.note.isEmpty ? "—" : entry.note)
-                .textSelection(.enabled)
+            // Click to edit the activity; Return or clicking away saves, Esc undoes.
+            TextField("Activity", text: $draft)
+                .textFieldStyle(.plain)
+                .focused($editing)
+                .onSubmit(commit)
+                .onExitCommand {
+                    draft = entry.note
+                    editing = false
+                }
+                .onChange(of: editing) { _, isEditing in
+                    if !isEditing { commit() }
+                }
+                .help("Click to edit")
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(role: .destructive, action: onDelete) {
                 Image(systemName: "trash")
@@ -114,5 +138,16 @@ private struct EntryRow: View {
             .buttonStyle(.borderless)
             .help("Delete this entry")
         }
+        .onChange(of: entry.note) { _, newNote in
+            if !editing { draft = newNote }
+        }
+    }
+
+    private func commit() {
+        let note = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard note != entry.note else { return }
+        var edited = entry
+        edited.note = note
+        onEdit(edited)
     }
 }

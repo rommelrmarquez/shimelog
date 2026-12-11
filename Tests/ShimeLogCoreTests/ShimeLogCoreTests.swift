@@ -62,6 +62,18 @@ private func entry(_ end: String, _ minutes: Int, _ task: String, _ note: String
         #expect(store.entries(on: b.end).isEmpty)
     }
 
+    @Test func updatesOneEntry() throws {
+        let store = tempStore()
+        let a = entry("2026-12-11T09:15:00Z", 15, "FC-1", "old note")
+        let b = entry("2026-12-11T09:30:00Z", 15, "FC-2", "other")
+        try store.append(a)
+        try store.append(b)
+        var edited = a
+        edited.note = "new note"
+        try store.update(edited)
+        #expect(store.entries(on: a.end) == [edited, b])
+    }
+
     @Test func recentTasksAreDistinctNewestFirst() throws {
         let store = tempStore()
         try store.append(entry("2026-12-10T09:00:00Z", 15, "OLD"))

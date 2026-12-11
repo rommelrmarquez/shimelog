@@ -72,6 +72,16 @@ public struct EntryStore: Sendable {
         try rewrite(remaining, on: day)
     }
 
+    /// Replaces the stored entry that has the same id (looked up in the file of the day it ended on).
+    public func update(_ entry: Entry) throws {
+        var all = entries(on: entry.end)
+        guard let index = all.firstIndex(where: { $0.id == entry.id }) else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        all[index] = entry
+        try rewrite(all, on: entry.end)
+    }
+
     private func rewrite(_ entries: [Entry], on day: Date) throws {
         let url = fileURL(for: day)
         if entries.isEmpty {
