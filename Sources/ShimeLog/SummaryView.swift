@@ -75,7 +75,7 @@ struct SummaryView: View {
             }
             .padding(12)
         }
-        .frame(minWidth: 520, minHeight: 420)
+        .frame(minWidth: 680, minHeight: 420)
     }
 
     private func shiftDay(_ days: Int) {
@@ -94,19 +94,29 @@ struct SummaryView: View {
     }
 }
 
+/// One entry. Task, minutes and activity are click-to-edit. They use bordered fields: in a
+/// List, a plain field only takes clicks on its text, so an empty one was hard to click. Changes are saved when you press
+/// Return or focus leaves the row (Tab between its own fields doesn't save yet, so an entry
+/// doesn't jump to another task's section mid-edit). Esc undoes unsaved changes.
 private struct EntryRow: View {
     let entry: Entry
     let onEdit: (Entry) -> Void
     let onDelete: () -> Void
 
-    @State private var draft: String
-    @FocusState private var editing: Bool
+    @State private var task: String
+    @State private var minutes: String
+    @State private var note: String
+    @FocusState private var focus: Field?
+
+    private enum Field { case task, minutes, note }
 
     init(entry: Entry, onEdit: @escaping (Entry) -> Void, onDelete: @escaping () -> Void) {
         self.entry = entry
         self.onEdit = onEdit
         self.onDelete = onDelete
-        _draft = State(initialValue: entry.note)
+        _task = State(initialValue: entry.task)
+        _minutes = State(initialValue: String(entry.minutes))
+        _note = State(initialValue: entry.note)
     }
 
     var body: some View {
@@ -115,22 +125,26 @@ private struct EntryRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: 130, alignment: .leading)
-            Text(Summary.hoursMinutes(entry.minutes))
-                .monospacedDigit()
-                .frame(width: 50, alignment: .trailing)
-            // Click to edit the activity; Return or clicking away saves, Esc undoes.
-            TextField("Activity", text: $draft)
-                .textFieldStyle(.plain)
-                .focused($editing)
-                .onSubmit(commit)
-                .onExitCommand {
-                    draft = entry.note
-                    editing = false
-                }
-                .onChange(of: editing) { _, isEditing in
-                    if !isEditing { commit() }
-                }
-                .help("Click to edit")
+            TextField("TASK-1234", text: $task)
+                .textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .task)
+                .frame(width: 110, alignment: .leading)
+                .help("Click to edit the task")
+            HStack(spacing: 3) {
+                TextField("15", text: $minutes)
+                    .textFieldStyle(.roundedBorder)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .frame(width: 44)
+                    .focused($focus, equals: .minutes)
+                    .help("Click to edit the minutes")
+                Text("m").foregroundStyle(.secondary)
+            }
+            .frame(width: 62, alignment: .trailing)
+            TextField("Activity", text: $note)
+                .textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .note)
+                .help("Click to edit the activity")
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(role: .destructive, action: onDelete) {
                 Image(systemName: "trash")
@@ -138,16 +152,38 @@ private struct EntryRow: View {
             .buttonStyle(.borderless)
             .help("Delete this entry")
         }
-        .onChange(of: entry.note) { _, newNote in
-            if !editing { draft = newNote }
+        .onSubmit { focus = nil }
+        .onExitCommand {
+            resetDrafts()
+            focus = nil
+        }
+        .onChange(of: focus) { _, newFocus in
+            if newFocus == nil { commit() }
+        }
+        .onChange(of: entry) { _, _ in
+            if focus == nil { resetDrafts() }
         }
     }
 
+    private func resetDrafts() {
+        task = entry.task
+        minutes = String(entry.minutes)
+        note = entry.note
+    }
+
     private func commit() {
-        let note = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard note != entry.note else { return }
-        var edited = entry
-        edited.note = note
-        onEdit(edited)
+        let newMinutes = Int(minutes.trimmingCharacters(in: .whitespaces))
+        let edited = entry.edited(
+            task: task,
+            note: note,
+            minutes: newMinutes == entry.minutes ? nil : newMinutes
+        )
+        if edited != entry {
+            onEdit(edited)
+        }
+        // Show the cleaned-up values (e.g. "Untagged", clamped or invalid minutes).
+        task = edited.task
+        minutes = String(edited.minutes)
+        note = edited.note
     }
 }

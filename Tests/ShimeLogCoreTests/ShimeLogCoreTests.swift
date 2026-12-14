@@ -28,6 +28,25 @@ private func entry(_ end: String, _ minutes: Int, _ task: String, _ note: String
         #expect(entry("2026-12-11T09:15:00Z", 15, "   ").task == Entry.untagged)
     }
 
+    @Test func editedKeepsEndAndMovesStart() {
+        let e = entry("2026-12-11T09:30:00Z", 15, "FCX-1", "note")
+        let m = e.edited(minutes: 45)
+        #expect(m.id == e.id)
+        #expect(m.minutes == 45)
+        #expect(m.end == e.end)
+        #expect(m.start == date("2026-12-11T08:45:00Z"))
+        #expect(m.task == "FCX-1" && m.note == "note")
+    }
+
+    @Test func editedCleansUpTaskAndClampsMinutes() {
+        let e = entry("2026-12-11T09:30:00Z", 15, "FCX-1", "note")
+        #expect(e.edited(task: "  FCX-2 ").task == "FCX-2")
+        #expect(e.edited(task: "   ").task == Entry.untagged)
+        #expect(e.edited(task: "FCX-2").start == e.start)
+        #expect(e.edited(minutes: 0).minutes == 1)
+        #expect(e.edited(minutes: 99_999).minutes == Entry.maxMinutes)
+    }
+
     @Test func trimsTaskAndNote() {
         let e = entry("2026-12-11T09:15:00Z", 15, " FCX-1 ", "  hi \n")
         #expect(e.task == "FCX-1")

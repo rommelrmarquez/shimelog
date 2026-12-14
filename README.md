@@ -17,8 +17,11 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
     (logs nothing).
 - **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
   Settings (⌘,), Quit.
-- **Summary:** pick a day to see the hours per task with each note. Click an activity to edit
-  it (↩ or clicking away saves, Esc undoes), or delete a wrong entry. **Copy** puts plain text like this on the clipboard:
+- **Summary:** pick a day to see the hours per task with each note. Each entry's **task**,
+  **minutes** and **activity** can be edited in place. Click a field and type; Tab moves
+  within the row. ↩ or clicking outside the row saves, Esc undoes. Changing the task moves the
+  entry to that task, changing the minutes moves its start time, and an empty task becomes
+  "Untagged". The trash button deletes a wrong entry. **Copy** puts plain text like this on the clipboard:
 
   ```
   2026-12-11 — 2.75h
@@ -52,6 +55,7 @@ open build/ShimeLog.app
 cp -R build/ShimeLog.app /Applications/   # optional; needed for "Launch at login"
 ./scripts/test.sh               # unit tests (store + summary)
 swift run ShimeLog                 # quick dev run without bundling
+open --env SHIMELOG_DATA_DIR=/tmp/shimelog-test build/ShimeLog.app   # try it on throwaway data
 ```
 
 ## Layout
