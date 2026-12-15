@@ -34,6 +34,20 @@ struct SettingsView: View {
             }
 
             Section {
+                LabeledContent("Pause/Resume shortcut") {
+                    ShortcutRecorder(center: .shared)
+                }
+                if let problem = HotKeyCenter.shared.problem {
+                    Text(problem)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+            } footer: {
+                Text("Works from any app. Click the box and press the new keys: Esc cancels, Delete removes the shortcut.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
                 if let loginError {
@@ -73,5 +87,42 @@ struct SettingsView: View {
             loginError = "Couldn't change this: \(error.localizedDescription). It only works from ShimeLog.app, not `swift run`."
             launchAtLogin = isEnabled
         }
+    }
+}
+
+/// Shows the current shortcut; click it, then type a new one.
+private struct ShortcutRecorder: View {
+    let center: HotKeyCenter
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                center.isRecording ? center.stopRecording() : center.startRecording()
+            } label: {
+                Text(label)
+                    .monospaced()
+                    .frame(minWidth: 120)
+                    .foregroundStyle(center.isRecording ? Color.accentColor : Color.primary)
+            }
+            .help(center.isRecording ? "Press the new shortcut (Esc cancels)" : "Click to change")
+            .accessibilityValue(label)
+
+            if center.pauseHotKey != nil, !center.isRecording {
+                Button {
+                    center.set(nil)
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .help("Remove the shortcut")
+            }
+        }
+        .onDisappear { center.stopRecording() }
+    }
+
+    private var label: String {
+        if center.isRecording { return "Press keys…" }
+        return center.pauseHotKey?.displayString ?? "None"
     }
 }

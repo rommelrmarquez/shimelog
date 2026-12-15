@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Foundation
 import Testing
 @testable import ShimeLogCore
@@ -152,5 +153,40 @@ private func entry(_ end: String, _ minutes: Int, _ task: String, _ note: String
           - standup / notes
         """
         #expect(s.plainText(calendar: utcCalendar()) == expected)
+    }
+}
+
+@Suite struct HotKeyTests {
+    private func tempDefaults() -> UserDefaults {
+        let name = "shimelog-tests-\(UUID().uuidString)"
+        return UserDefaults(suiteName: name)!
+    }
+
+    @Test func defaultIsControlOptionP() {
+        #expect(HotKey.defaultPause.keyCode == UInt32(kVK_ANSI_P))
+        #expect(HotKey.defaultPause.displayString == "⌃⌥P")
+    }
+
+    @Test func displayOrderMatchesMacMenus() {
+        let all = HotKey(keyCode: 0, modifiers: UInt32(cmdKey | shiftKey | optionKey | controlKey), keyLabel: "A")
+        #expect(all.displayString == "⌃⌥⇧⌘A")
+        let f5 = HotKey(keyCode: UInt32(kVK_F5), modifiers: UInt32(cmdKey), keyLabel: HotKey.specialLabel(for: kVK_F5)!)
+        #expect(f5.displayString == "⌘F5")
+    }
+
+    @Test func needsCommandOptionOrControl() {
+        #expect(!HotKey.isAllowed(modifiers: 0))
+        #expect(!HotKey.isAllowed(modifiers: UInt32(shiftKey)))
+        #expect(HotKey.isAllowed(modifiers: UInt32(optionKey | shiftKey)))
+    }
+
+    @Test func settingDefaultsSavesAndClears() {
+        let d = tempDefaults()
+        #expect(PauseHotKeySetting.load(from: d) == HotKey.defaultPause)
+        let custom = HotKey(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(cmdKey | shiftKey), keyLabel: "L")
+        PauseHotKeySetting.save(custom, to: d)
+        #expect(PauseHotKeySetting.load(from: d) == custom)
+        PauseHotKeySetting.save(nil, to: d)
+        #expect(PauseHotKeySetting.load(from: d) == nil)
     }
 }

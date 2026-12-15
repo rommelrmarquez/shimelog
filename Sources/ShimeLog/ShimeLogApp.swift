@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         LegacyMigration.run()
         ReminderScheduler.shared.start()
+        HotKeyCenter.shared.start()
     }
 }
 
@@ -32,8 +33,9 @@ struct MenuContent: View {
         Divider()
         Button("Log Now…") { scheduler.showPrompt(activate: true) }
             .keyboardShortcut("l")
-        Button(scheduler.isPaused ? "Resume Reminders" : "Pause Reminders") { scheduler.togglePause() }
-            .keyboardShortcut("p")
+        // The global shortcut works from any app, so it's shown in the title rather than as
+        // a menu key equivalent (which would also fire while the menu is open).
+        Button(pauseTitle) { scheduler.togglePause() }
         Divider()
         Button("Summary…") { WindowManager.shared.showSummary(scheduler: scheduler) }
             .keyboardShortcut("s")
@@ -42,6 +44,12 @@ struct MenuContent: View {
         Divider()
         Button("Quit ShimeLog") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    private var pauseTitle: String {
+        let title = scheduler.isPaused ? "Resume Reminders" : "Pause Reminders"
+        guard let hotKey = HotKeyCenter.shared.pauseHotKey else { return title }
+        return "\(title)   \(hotKey.displayString)"
     }
 
     private var statusText: String {

@@ -15,8 +15,14 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
   - **Activity:** what you did.
   - **Tab** moves to the next field, **↩** saves, and **Esc** or closing the popup skips
     (logs nothing).
-- **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (⌘P), Summary (⌘S),
-  Settings (⌘,), Quit.
+- **Menu bar menu:** next check-in time, Log Now (⌘L), Pause/Resume (with the global shortcut
+  shown next to it), Summary (⌘S), Settings (⌘,), Quit.
+- **Global Pause/Resume shortcut:** **⌃⌥P** by default. It works from any app and needs no
+  extra permissions. A short "Reminders paused / resumed" banner confirms it, and the menu bar
+  icon changes while paused.
+  - To change it, open Settings, click the shortcut box and press the new keys. The keys must
+    include ⌘, ⌥ or ⌃. Esc cancels, Delete or the ⓧ removes the shortcut.
+  - If another app already uses the combination, Settings says so and keeps the old one.
 - **Summary:** pick a day to see the hours per task with each note. Each entry's **task**,
   **minutes** and **activity** can be edited in place. Click a field and type; Tab moves
   within the row. ↩ or clicking outside the row saves, Esc undoes. Changing the task moves the
@@ -35,7 +41,8 @@ The summary adds up each day's hours per task, ready to paste into a timesheet.
   - Back within 5 minutes: the countdown carries on.
   - Back after longer: you're asked about the work you did *before* you left. The time away
     is not counted.
-- **Settings:** check-in interval (1–240 min), launch at login, open the data folder.
+- **Settings:** check-in interval (1–240 min), Pause/Resume shortcut, launch at login, open the
+  data folder.
 
 ## Data
 
@@ -60,10 +67,11 @@ open --env SHIMELOG_DATA_DIR=/tmp/shimelog-test build/ShimeLog.app   # try it on
 
 ## Layout
 
-- `Sources/ShimeLogCore`: the `Entry` model, `EntryStore` (JSON-lines files) and `Summary`
-  (grouping, totals, plain-text export). It has no UI and is unit tested.
+- `Sources/ShimeLogCore`: the `Entry` model, `EntryStore` (JSON-lines files), `Summary`
+  (grouping, totals, plain-text export) and `HotKey` (the shortcut and its saved setting). It has no UI and is unit tested.
 - `Sources/ShimeLog`: the app.
   - `ShimeLogApp.swift`: the menu and windows.
+  - `HotKeyCenter.swift` and `Banner.swift`: the global Pause/Resume shortcut and its banner.
   - `ReminderScheduler.swift`: the timer and sleep/lock handling.
   - `PromptPanel.swift` and `PromptView.swift`: the check-in popup.
   - `SummaryView.swift` and `SettingsView.swift`.
